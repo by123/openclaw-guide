@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenClaw 本地部署指南</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            line-height: 1.8;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            padding: 80px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 50%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+
+        .hero h1 {
+            font-size: 3em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 16px;
+            position: relative;
+        }
+
+        .hero p {
+            font-size: 1.2em;
+            color: #94a3b8;
+            position: relative;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .prereq {
+            background: linear-gradient(135deg, #1e293b, #334155);
+            border: 1px solid #475569;
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 40px;
+        }
+
+        .prereq h2 {
+            font-size: 1.4em;
+            margin-bottom: 16px;
+            color: #f1f5f9;
+        }
+
+        .prereq ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .prereq li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #cbd5e1;
+        }
+
+        .prereq li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #22c55e;
+            font-weight: bold;
+        }
+
+        .step {
+            background: #111827;
+            border: 1px solid #1f2937;
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            transition: border-color 0.3s;
+        }
+
+        .step:hover {
+            border-color: #6366f1;
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 50%;
+            color: white;
+            font-weight: 700;
+            font-size: 0.9em;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .step h3 {
+            display: flex;
+            align-items: center;
+            font-size: 1.3em;
+            margin-bottom: 16px;
+            color: #f1f5f9;
+        }
+
+        .step p {
+            color: #94a3b8;
+            margin-bottom: 12px;
+        }
+
+        .badge-success {
+            display: inline-block;
+            background: rgba(34, 197, 94, 0.15);
+            color: #4ade80;
+            padding: 2px 10px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+
+        .badge-warning {
+            display: inline-block;
+            background: rgba(234, 179, 8, 0.15);
+            color: #facc15;
+            padding: 2px 10px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+
+        pre {
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 10px;
+            padding: 16px 20px;
+            overflow-x: auto;
+            margin: 12px 0;
+            position: relative;
+        }
+
+        code {
+            font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+            font-size: 0.9em;
+            color: #c9d1d9;
+        }
+
+        .inline-code {
+            background: #1e293b;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            color: #a5b4fc;
+        }
+
+        .troubleshoot {
+            background: linear-gradient(135deg, #1c1917, #292524);
+            border: 1px solid #78350f;
+            border-left: 4px solid #f59e0b;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 16px 0;
+        }
+
+        .troubleshoot h4 {
+            color: #fbbf24;
+            margin-bottom: 12px;
+            font-size: 1em;
+        }
+
+        .troubleshoot p, .troubleshoot li {
+            color: #d6d3d1;
+        }
+
+        .screenshot {
+            margin: 16px 0;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #1f2937;
+        }
+
+        .screenshot img {
+            width: 100%;
+            display: block;
+        }
+
+        .screenshot.small img {
+            max-width: 400px;
+        }
+
+        .dual-screenshots {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        .dual-screenshots .screenshot {
+            margin: 0;
+        }
+
+        @media (max-width: 640px) {
+            .dual-screenshots {
+                grid-template-columns: 1fr;
+            }
+            .hero h1 {
+                font-size: 2em;
+            }
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: #64748b;
+            border-top: 1px solid #1f2937;
+            margin-top: 40px;
+        }
+
+        .footer a {
+            color: #818cf8;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        a {
+            color: #818cf8;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="hero">
+    <h1>🐾 OpenClaw 本地部署指南</h1>
+    <p>手把手教你在 Mac 上部署 OpenClaw（原名 Clawdbot）</p>
+</div>
+
+<div class="container">
+
+    <!-- 准备工作 -->
+    <div class="prereq">
+        <h2>📋 准备工作</h2>
+        <ul>
+            <li>Mac 电脑（Apple Silicon 或 Intel）</li>
+            <li>VPN（需要访问国际网络）</li>
+            <li>ChatGPT / Claude 订阅账号，或 ChatGPT / Claude / DeepSeek API Token<br>
+                <small style="color:#64748b;">（具体可以在对应平台的官网购买）</small>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Step 1 -->
+    <div class="step">
+        <h3><span class="step-number">1</span> 安装 OpenClaw</h3>
+        <p>打开终端（Terminal），输入以下命令：</p>
+        <pre><code>curl -fsSL https://openclaw.ai/install.sh | bash
+openclaw onboard --install-daemon</code></pre>
+        <div class="screenshot">
+            <img src="images/1.png" alt="安装 OpenClaw">
+        </div>
+        <p><span class="badge-success">安装成功</span> 则可直接跳到第 3 步</p>
+
+        <div class="troubleshoot">
+            <h4>⚠️ 安装失败？先安装依赖</h4>
+            <p>如果提示缺少 Homebrew 或 Node.js，按以下步骤操作：</p>
+
+            <p style="margin-top: 12px;"><strong>安装 Homebrew：</strong></p>
+            <pre><code>/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</code></pre>
+
+            <p><strong>配置环境变量：</strong></p>
+            <p>Apple Silicon（M 系列芯片）：</p>
+            <pre><code>echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
+eval "$(/opt/homebrew/bin/brew shellenv)"</code></pre>
+            <p>Intel Mac：</p>
+            <pre><code>echo 'eval "$(/usr/local/bin/brew shellenv)"' >> ~/.zprofile
+eval "$(/usr/local/bin/brew shellenv)"</code></pre>
+
+            <p><strong>验证安装：</strong></p>
+            <pre><code>brew --version</code></pre>
+            <div class="screenshot">
+                <img src="images/2.png" alt="Homebrew 版本验证">
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step">
+        <h3><span class="step-number">2</span> 安装 Node.js</h3>
+        <p><span class="badge-warning">仅在第 1 步失败时需要</span></p>
+        <p>安装 Node.js 后重新执行第 1 步的命令：</p>
+        <pre><code>brew install node</code></pre>
+        <div class="screenshot">
+            <img src="images/3.png" alt="安装 Node.js">
+        </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step">
+        <h3><span class="step-number">3</span> 初始化设置</h3>
+        <p>安装完成后进入交互式设置，选择 <span class="inline-code">YES</span> → <span class="inline-code">QuickStart</span></p>
+        <div class="screenshot">
+            <img src="images/4.png" alt="QuickStart 选择">
+        </div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="step">
+        <h3><span class="step-number">4</span> 配置 AI 工具</h3>
+        <p>以 Claude 订阅为例，按提示选择配置：</p>
+        <div class="dual-screenshots">
+            <div class="screenshot">
+                <img src="images/5.png" alt="配置 AI 工具 1">
+            </div>
+            <div class="screenshot">
+                <img src="images/6.png" alt="配置 AI 工具 2">
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="step">
+        <h3><span class="step-number">5</span> 获取 Claude Token</h3>
+        <p><span class="badge-success">已配置 Claude Code</span> 直接运行：</p>
+        <pre><code>claude setup-token</code></pre>
+        <p><span class="badge-warning">未配置</span> 则先安装 Claude Code：</p>
+        <pre><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre>
+        <div class="screenshot">
+            <img src="images/7.png" alt="Claude 安装">
+        </div>
+    </div>
+
+    <!-- Step 6 -->
+    <div class="step">
+        <h3><span class="step-number">6</span> 授权并选择模型</h3>
+        <p>运行后终端会打开网页进行授权。回到终端后，你会得到一段 Token，复制粘贴到 <span class="inline-code">setup-token</span> 中。</p>
+        <p>下一步选择 <span class="inline-code">anthropic/claude-opus-4-5</span> 模型。</p>
+        <div class="dual-screenshots">
+            <div class="screenshot">
+                <img src="images/8.png" alt="获取 Token">
+            </div>
+            <div class="screenshot">
+                <img src="images/9.png" alt="选择模型">
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 7 -->
+    <div class="step">
+        <h3><span class="step-number">7</span> 配置 WhatsApp</h3>
+        <p>选择 WhatsApp 后会出现一个二维码。打开手机 WhatsApp App，点击右上角的相机图标扫描绑定。</p>
+        <div class="screenshot">
+            <img src="images/10.png" alt="WhatsApp 二维码">
+        </div>
+    </div>
+
+    <!-- Step 8 -->
+    <div class="step">
+        <h3><span class="step-number">8</span> 启动服务</h3>
+        <p>按提示完成后续选择，服务启动后会自动打开一个本地页面。到这里就部署完成了！🎉</p>
+        <div class="dual-screenshots">
+            <div class="screenshot">
+                <img src="images/11.png" alt="最终配置">
+            </div>
+            <div class="screenshot">
+                <img src="images/image.png" alt="本地页面">
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 9 -->
+    <div class="step">
+        <h3><span class="step-number">9</span> 开始使用！</h3>
+        <p>试试用 WhatsApp 发消息，让你的 AI 助手干活吧 💪</p>
+        <div class="screenshot">
+            <img src="images/8631d35c33a2f1de42640cbaeca2d6ed-1.jpg" alt="WhatsApp 使用示例">
+        </div>
+    </div>
+
+</div>
+
+<div class="footer">
+    <p>
+        <a href="https://openclaw.ai" target="_blank">OpenClaw 官网</a> ·
+        <a href="https://docs.openclaw.ai" target="_blank">文档</a> ·
+        <a href="https://discord.com/invite/clawd" target="_blank">Discord 社区</a>
+    </p>
+    <p style="margin-top: 8px; font-size: 0.9em;">Made with 🐾</p>
+</div>
+
+</body>
+</html>
